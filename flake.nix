@@ -12,15 +12,17 @@
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    # `agent-skill-flake` is the builder library, not a skill — it provides the
+    # `agent-skills-nix` is the builder library, not a skill — it provides the
     # `flakeModules.devshellSkills` flake-parts module that wires the dev-shell
     # skill set in below. That module bundles numtide/devshell, so this flake
     # needs no `devshell` input of its own. The skill sources themselves are NOT
     # inputs here: they live only in the `skills-devshell/` sub-flake's lock,
     # which this dev shell invokes at RUNTIME (never as a root input), keeping
     # this flake a leaf with zero skill inputs.
-    agent-skill-flake.url = "github:nhooey/agent-skill-flake";
-    agent-skill-flake.inputs.nixpkgs.follows = "nixpkgs";
+    agent-skills-nix = {
+      url = "github:nhooey/agent-skills-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -41,14 +43,14 @@
         # Bundles numtide/devshell + the whole dev-shell skills convention
         # (motd, install-skills startup, the ci/dev/maintenance command trio,
         # and the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skill-flake.devshellSkills` options block below.
-        inputs.agent-skill-flake.flakeModules.devshellSkills
+        # `agent-skills-nix.devshellSkills` options block below.
+        inputs.agent-skills-nix.flakeModules.devshellSkills
         inputs.treefmt-nix.flakeModule
       ];
 
       # claffeinate keeps its custom motd ("Type menu …"); the module's
       # generated banner is overridden by passing `motd` here.
-      agent-skill-flake.devshellSkills = {
+      agent-skills-nix.devshellSkills = {
         # Not "claffeinate": devshell names its launcher after this, and that
         # launcher would shadow the installed command inside the dev shell.
         name = "claffeinate-dev";
