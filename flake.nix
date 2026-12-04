@@ -23,6 +23,15 @@
       url = "github:nhooey/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    document-skills = {
+      url = "github:nhooey/document-skills";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+        agent-skills-nix.follows = "agent-skills-nix";
+      };
+    };
   };
 
   outputs =
@@ -61,7 +70,12 @@
       };
 
       perSystem =
-        { pkgs, lib, ... }:
+        {
+          pkgs,
+          lib,
+          system,
+          ...
+        }:
         {
           packages.default = pkgs.stdenv.mkDerivation {
             pname = "claffeinate";
@@ -99,6 +113,10 @@
               "bin/claffeinate"
               "scripts/claff-dev"
             ];
+            settings.formatter.markdown-sentence-per-line = {
+              command = lib.getExe inputs.document-skills.packages.${system}.markdown-sentence-per-line;
+              includes = [ "*.md" ];
+            };
           };
 
           checks = {
