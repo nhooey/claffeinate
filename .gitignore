@@ -8,3 +8,5 @@
 /.agents/skills/*
 !/.agents/skills/*.preferences.md
 /.claude/skills/
+
+/.envrc.local
