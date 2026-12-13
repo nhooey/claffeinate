@@ -6,21 +6,13 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
 
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
 
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
-
-    # `agent-skills-nix` is the builder library, not a skill — it provides the
-    # `flakeModules.devshellSkills` flake-parts module that wires the dev-shell
-    # skill set in below. That module bundles numtide/devshell, so this flake
-    # needs no `devshell` input of its own. The skill sources themselves are NOT
-    # inputs here: they live only in the `skills-devshell/` sub-flake's lock,
-    # which this dev shell invokes at RUNTIME (never as a root input), keeping
-    # this flake a leaf with zero skill inputs.
-    agent-skills-nix = {
-      url = "github:nhooey/agent-skills-nix";
+    devshell = {
+      url = "github:numtide/devshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -29,8 +21,12 @@
       inputs = {
         nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
-        agent-skills-nix.follows = "agent-skills-nix";
       };
+    };
+
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -49,25 +45,9 @@
       ];
 
       imports = [
-        # Bundles numtide/devshell + the whole dev-shell skills convention
-        # (motd, install-skills startup, the ci/dev/maintenance command trio,
-        # and the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skills-nix.devshellSkills` options block below.
-        inputs.agent-skills-nix.flakeModules.devshellSkills
+        inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
-
-      # claffeinate keeps its custom motd ("Type menu …"); the module's
-      # generated banner is overridden by passing `motd` here.
-      agent-skills-nix.devshellSkills = {
-        # Not "claffeinate": devshell names its launcher after this, and that
-        # launcher would shadow the installed command inside the dev shell.
-        name = "claffeinate-dev";
-        motd = ''
-          {bold}{14}claffeinate dev shell{reset}
-          Type {bold}menu{reset} to see available commands.
-        '';
-      };
 
       perSystem =
         {
@@ -169,14 +149,17 @@
                 '';
           };
 
-          # The devshellSkills module (imported above) supplies this devShell's
-          # name, motd, the install-skills startup, the ci/dev/maintenance
-          # command trio (check / fmt / update-flake), and the skills commands
-          # (reap-skills / update-skills-devshell). Only claffeinate-specific
-          # packages and commands are set here; both are list options, so they
-          # merge onto the module's rather than replacing them. Each command
-          # is a token of scripts/claff-dev, which holds the bodies.
+          # Each project-specific command is a token of scripts/claff-dev,
+          # which holds the bodies.
           devshells.default = {
+            # Not "claffeinate": devshell names its launcher after this, and that
+            # launcher would shadow the installed command inside the dev shell.
+            name = "claffeinate-dev";
+            motd = ''
+              {bold}{14}claffeinate dev shell{reset}
+              Type {bold}menu{reset} to see available commands.
+            '';
+
             packages = [
               pkgs.bash
               pkgs.jq
@@ -185,11 +168,26 @@
             ];
 
             commands = [
+              # ci
+              {
+                category = "ci";
+                name = "check";
+                help = "Run nix flake check";
+                command = "exec nix flake check \"$@\"";
+              }
+
+              # dev
               {
                 category = "dev";
                 name = "claff-dev";
                 help = "The developer commands as one tool; claff-dev --help lists them";
                 command = ''exec "$PRJ_ROOT/scripts/claff-dev" "$@"'';
+              }
+              {
+                category = "dev";
+                name = "fmt";
+                help = "Format tracked files with treefmt";
+                command = "exec nix fmt \"$@\"";
               }
               {
                 category = "dev";
@@ -215,6 +213,14 @@
                 name = "validate-plugin";
                 help = "Validate the plugin and marketplace manifests with Claude Code";
                 command = ''exec "$PRJ_ROOT/scripts/claff-dev" validate-plugin "$@"'';
+              }
+
+              # maintenance
+              {
+                category = "maintenance";
+                name = "update-flake";
+                help = "Update flake.lock inputs";
+                command = "exec nix flake update \"$@\"";
               }
             ];
           };

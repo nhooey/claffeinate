@@ -11,7 +11,7 @@ It tags each `caffeinate(1)` it starts with the Claude Code session that owns it
 
 ## Build and test
 
-Work inside the dev shell (`nix develop`); entering it also installs the project's skills into `.agents/skills/`.
+Work inside the dev shell (`nix develop`); project skills are declared in `.agents/skills.yaml`.
 
 ```sh
 check                   # nix flake check: shellcheck and all the tests
