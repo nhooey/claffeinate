@@ -2,7 +2,7 @@
 /result-*
 /.direnv/
 
-# Project-scope skill installs from the dev shell's reconcile startup hook.
+# Project-scope skill installs from `.agents/skills.yaml` reconciliation.
 # Symlinks into the Nix store, not source; the skills' preferences files
 # beside them are the project's own.
 /.agents/skills/*
