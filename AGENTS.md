@@ -7,7 +7,7 @@ It tags each `caffeinate(1)` it starts with the Claude Code session that owns it
 - `hooks/`: the plugin's hook, which starts and stops holds.
 - `skills/`: the plugin's skills.
 - `.claude-plugin/`: the plugin and marketplace manifests; `plugin.json` holds the one version for the plugin and the Nix package.
-- `SPECIFICATION.md`: the full contract. `README.md`: the user's guide.
+- `docs/specification.md`: the full contract. `README.md`: the user's guide.
 
 ## Build and test
 
@@ -22,6 +22,6 @@ try-plugin "…"          # claude -p with the plugin from this checkout
 claff-dev build         # the package
 ```
 
-Each is a token of `scripts/claff-dev` (`claff-dev --help`); add a new developer command there, with a test in `tests/claff-dev.sh` and a menu entry in `flake.nix`.
+Each is a token of `scripts/claff-dev` (`claff-dev --help`); add a new developer command there, with a test in `tests/claff-dev.sh` and a menu entry in `dev/flake-module.nix`.
 
 macOS only: the script relies on `caffeinate`, `pmset` and BSD `ps -E`.
