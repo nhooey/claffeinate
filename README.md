@@ -455,6 +455,6 @@ To release, raise `version` in `.claude-plugin/plugin.json`.
 Installed copies only update when it changes, and the Nix package reads its version from there too.
 
 The tests run in their own directories, with made-up sessions and stand-in claude processes, so they never touch your real holds; stubs for `ioreg`, `pmset` and `sw_vers` pin the battery and the macOS settings.
-[`SPECIFICATION.md`](SPECIFICATION.md) has the full contract.
+[`docs/specification.md`](docs/specification.md) has the full contract.
 
 [caffeinate-man]: https://ss64.com/mac/caffeinate.html
